@@ -11,7 +11,6 @@ int prov =0;
 
 void setup()
 {
-  // Определяем ввод и вывод 
   pinMode(trigPin, OUTPUT);
   pinMode(echoPin, INPUT);
   pinMode(A0, INPUT);
@@ -51,13 +50,12 @@ void loop()
   }
   
   if (shag ==2){
-    Serial.println(analogRead(A0));
-    delay(100);
-    if (analogRead(A0)>700)
+    if (analogRead(A0)>700){
       Serial.println('2');
       shag = 3;
       prov = prov+1;
       tone(pishalka, 300, 200);
+    }
 
   }
   if (shag == 3){
