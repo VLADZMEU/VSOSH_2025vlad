@@ -1,0 +1,104 @@
+```
+int echoPin = 11;
+int trigPin = 12;
+int pishalka = 2;
+unsigned long pressStartTime = 0;
+bool buttonWasPressed = false;
+const int buttonPin = 7;
+
+int shag = 0;
+int prov =0;
+
+void setup()
+{
+  // Определяем ввод и вывод 
+  pinMode(trigPin, OUTPUT);
+  pinMode(echoPin, INPUT);
+  pinMode(A0, INPUT);
+  pinMode(7, INPUT_PULLUP);
+  pinMode(pishalka, OUTPUT);
+  Serial.begin(9600);
+  
+}
+
+void loop()
+{ 
+  if (shag =0){
+    Serial.println("Система готова");
+    shag =1;
+  }
+  
+  if (shag==1){
+    int duration, cm, inch;
+    digitalWrite(trigPin, LOW);
+    delayMicroseconds(2);
+
+    digitalWrite(trigPin, HIGH);
+    delayMicroseconds(10);
+    digitalWrite(trigPin, LOW);
+
+    duration = pulseIn(echoPin, HIGH);
+    cm = duration / 58;
+    inch = duration / 148;
+    if (cm<15){
+      Serial.println('1');
+      shag =2;
+      prov = prov+1;
+      tone(pishalka, 300, 200);
+    }
+      
+
+  }
+  
+  if (shag ==2){
+    Serial.println(analogRead(A0));
+    delay(100);
+    if (analogRead(A0)>700)
+      Serial.println('2');
+      shag = 3;
+      prov = prov+1;
+      tone(pishalka, 300, 200);
+
+  }
+  if (shag == 3){
+    bool buttonState = digitalRead(buttonPin) == LOW;
+
+    if (buttonState && !buttonWasPressed) {
+      pressStartTime = millis();
+      buttonWasPressed = true;
+    }
+
+    if (!buttonState && buttonWasPressed) {
+      unsigned long pressDuration = millis() - pressStartTime;
+      
+      if (pressDuration > 10) {
+        Serial.println("3");
+        shag = 4;
+        tone(pishalka, 300, 200);
+        if (pressDuration >= 2000){
+          prov = prov+1;
+        }
+          
+      }
+
+      buttonWasPressed = false;
+    }
+  }
+  if (shag == 4){
+    if (prov ==  3){
+      Serial.println("Код принят");
+      delay(100);
+      tone(pishalka, 400, 150);
+      shag=0;
+    }
+    else{
+      Serial.print("Код не принят");
+      Serial.println(prov);
+      tone(pishalka, 200, 800);
+      shag =0;
+    }
+  }
+    
+
+}
+```
